@@ -1,0 +1,1133 @@
+
+/* =================================
+   1. GLOBAL STYLES
+================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+
+/* =================================
+   2. MAIN APPLICATION LAYOUT
+================================= */
+
+.app-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background: #f7f6f2;
+}
+
+
+/* =================================
+   3. SIDEBAR
+================================= */
+
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  min-height: 100vh;
+
+  background: #252936;
+  color: white;
+
+  padding: 24px 16px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  margin: 0 0 30px;
+}
+
+.sidebar-heading {
+  color: #9299a8;
+  font-size: 11px;
+  font-weight: bold;
+  margin: 10px 10px 1px;
+  letter-spacing: 1px;
+  font: blue;
+}
+
+
+/* =================================
+   4. FOLDER COMPONENTS
+================================= */
+
+.folder-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+
+  padding: 11px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #dce0e9;
+
+  cursor: pointer;
+  text-align: left;
+}
+
+.folder-item:hover,
+.folder-item.active {
+  background: #39445a;
+  color: white;
+}
+
+.folder-count {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.folder-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  flex: 1;
+  min-width: 0;
+
+  border: none;
+  background: transparent;
+  color: inherit;
+
+  cursor: pointer;
+  text-align: left;
+}
+
+.folder-delete {
+  border: none;
+  background: transparent;
+  color: #aaa;
+
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.folder-delete:hover {
+  color: #ff7777;
+}
+
+
+/* =================================
+   5. CREATE FOLDER
+================================= */
+
+.create-folder {
+  margin-top: 25px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.create-folder input {
+  padding: 10px;
+
+  border-radius: 7px;
+  border: 1px solid #454b5b;
+
+  background: #303646;
+  color: white;
+
+  min-width: 0;
+}
+
+.create-folder button {
+  padding: 10px;
+
+  border: 1px solid #59647a;
+  border-radius: 7px;
+
+  background: #39445a;
+  color: white;
+
+  cursor: pointer;
+}
+
+.create-folder button:hover {
+  background: #4a5873;
+}
+
+
+/* =================================
+   6. MAIN CONTENT
+================================= */
+
+.main-content {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+
+  padding: 35px 40px;
+}
+
+.main-header {
+  margin-bottom: 25px;
+}
+
+.main-header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.main-header p {
+  color: #888;
+  margin-top: 8px;
+}
+
+
+/* =================================
+   7. NOTES GRID
+================================= */
+
+.note-container {
+  display: grid;
+
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(240px, 1fr)
+  );
+
+  gap: 20px;
+}
+
+.empty-folder {
+  color: #888;
+  padding: 40px 0;
+}
+
+
+/* =================================
+   8. ERROR MESSAGE
+================================= */
+
+.folder-error {
+  color: #ff5555;
+  font-size: 12px;
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+
+/* =================================
+   9. LARGE DESKTOP SCREENS
+================================= */
+
+@media (min-width: 1200px) {
+
+  .main-content {
+    padding: 40px 55px;
+  }
+
+  .note-container {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(260px, 1fr)
+    );
+  }
+
+}
+
+
+/* =================================
+   10. TABLETS AND MOBILE
+================================= */
+
+@media (max-width: 650px) {
+
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 20px;
+  }
+
+  .note-container {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(180px, 1fr)
+    );
+  }
+
+}
+
+/* =================================
+   CREATE NOTE BUTTON
+================================= */
+
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.create-note-button {
+  padding: 12px 18px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #39445a;
+  color: white;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.create-note-button:hover {
+  background: #4a5873;
+}
+
+
+/* =================================
+   NOTE EDITOR
+================================= */
+
+.note-editor {
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+
+  padding: 20px;
+  margin-bottom: 25px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.note-editor h2 {
+  margin: 0 0 5px;
+  font-size: 20px;
+}
+
+.note-editor input,
+.note-editor textarea {
+  width: 100%;
+  padding: 12px;
+
+  border: 1px solid #ddd;
+  border-radius: 7px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.note-editor textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.note-editor-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.note-editor-buttons button {
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 7px;
+
+  cursor: pointer;
+}
+
+.cancel-note-button {
+  background: #eee;
+  color: #333;
+}
+
+.save-note-button {
+  background: #39445a;
+  color: white;
+}
+
+.save-note-button:hover {
+  background: #4a5873;
+}
+
+
+/* =================================
+   NOTE VALIDATION
+================================= */
+
+.note-error {
+  color: #ff5555;
+  font-size: 13px;
+  margin: 0;
+}
+
+
+
+/* =================================
+   NOTE COLOR PICKER
+================================= */
+
+.note-color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-color-picker label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #444;
+}
+
+.color-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-option {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+
+  border: 2px solid transparent;
+  border-radius: 50%;
+
+  cursor: pointer;
+  transition: transform 0.15s, outline 0.15s;
+}
+
+.color-option:hover {
+  transform: scale(1.2);
+}
+
+.color-option.selected {
+  outline: 2px solid #555;
+  outline-offset: 3px;
+}
+
+/* Color choices */
+
+.color-option.blue {
+  background: #5799ee;
+}
+
+.color-option.pink {
+  background: #e75bb0;
+}
+
+.color-option.purple {
+  background: #a66ad9;
+}
+
+.color-option.violet {
+  background: #b18af0;
+}
+
+.color-option.teal {
+  background: #418eae;
+}
+
+.color-option.cyan {
+  background: #43b8b5;
+}
+
+.color-option.orange {
+  background: #e58c58;
+}
+
+.color-option.gold {
+  background: #c9a34d;
+}
+
+.color-option.gray {
+  background: #858585;
+}
+
+/* =================================
+   CUSTOM DELETE CONFIRMATION
+================================= */
+
+.delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: rgba(0, 0, 0, 0.55);
+  padding: 20px;
+}
+
+/* Popup window */
+
+.delete-modal {
+  width: 100%;
+  max-width: 420px;
+
+  padding: 24px;
+
+  background: #303030;
+  color: white;
+
+  border-radius: 12px;
+
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+
+  animation: deletePopup 0.18s ease-out;
+}
+
+.delete-modal h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.delete-modal p {
+  color: #bdbdbd;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.delete-modal strong {
+  color: white;
+}
+
+/* Buttons */
+
+.delete-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+
+  margin-top: 25px;
+}
+
+.delete-modal-actions button {
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.delete-cancel {
+  background: #454545;
+  color: white;
+}
+
+.delete-cancel:hover {
+  background: #555555;
+}
+
+.delete-confirm {
+  background: #dc4545;
+  color: white;
+}
+
+.delete-confirm:hover {
+  background: #bd3030;
+}
+
+/* Small popup animation */
+
+@keyframes deletePopup {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* =================================
+   RENAME FOLDER
+================================= */
+
+.rename-folder-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+
+  padding: 6px 8px;
+
+  border: 1px solid #8294b5;
+  border-radius: 5px;
+
+  outline: none;
+
+  background: #303646;
+  color: white;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+/* =================================
+   ACCOUNT AREA
+================================= */
+
+.sidebar-account-area {
+  position: relative;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.sidebar-account-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-account-button:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.account-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #7b899d;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sidebar-account-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sidebar-account-text strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-account-text small {
+  overflow: hidden;
+  color: #aeb5c2;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-account-chevron {
+  color: #b9c0cc;
+  font-size: 22px;
+}
+
+.account-popover {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: calc(100% + 10px);
+  left: 0;
+  max-height: min(560px, 72vh);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid rgba(120, 130, 145, 0.24);
+  border-radius: 13px;
+  background: #30333a;
+  color: #f5f6f8;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+}
+
+.account-popover-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 16px;
+}
+
+.account-popover-heading h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.account-popover-heading p {
+  margin: 0;
+  color: #b6bdc8;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.account-avatar-large {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  font-size: 16px;
+}
+
+.account-user-details {
+  min-width: 0;
+}
+
+.account-user-details h3,
+.account-user-details p {
+  overflow-wrap: anywhere;
+}
+
+.account-back {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.account-back:hover,
+.account-menu-items button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.account-guest-actions,
+.account-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.account-primary-button,
+.account-secondary-button,
+.account-logout-button {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.account-primary-button {
+  border: 1px solid #7587a5;
+  background: #536783;
+  color: white;
+}
+
+.account-primary-button:hover {
+  background: #637b9d;
+}
+
+.account-secondary-button {
+  border: 1px solid #666d79;
+  background: transparent;
+  color: #f4f5f7;
+}
+
+.account-secondary-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.account-demo-note,
+.account-switch-auth {
+  margin: 12px 0 0;
+  color: #aeb5c2;
+  font-size: 11px;
+  text-align: center;
+}
+
+.account-auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #dfe3e9;
+  font-size: 12px;
+}
+
+.account-auth-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #555d6a;
+  border-radius: 7px;
+  outline: none;
+  background: #24272d;
+  color: white;
+}
+
+.account-auth-form input:focus {
+  border-color: #91a9cf;
+}
+
+.account-error {
+  margin: 0;
+  color: #ff9292;
+  font-size: 11px;
+}
+
+.account-switch-auth button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #c4d7f5;
+  cursor: pointer;
+}
+
+.account-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.account-menu-items button,
+.account-setting-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.account-menu-trailing {
+  margin-left: auto;
+  color: #aeb5c2;
+}
+
+.account-logout-button {
+  margin-top: 10px;
+  border: 1px solid rgba(255, 130, 130, 0.28);
+  background: rgba(190, 70, 70, 0.12);
+  color: #ffb4b4;
+  text-align: left;
+}
+
+.account-logout-button:hover {
+  background: rgba(190, 70, 70, 0.22);
+}
+
+.account-settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.account-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-section-label {
+  color: #9fa8b7;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.account-setting-row,
+.account-future-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #dce1e8;
+  font-size: 11px;
+}
+
+.account-setting-row strong {
+  max-width: 58%;
+  overflow-wrap: anywhere;
+  color: #aebbd0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.account-setting-action {
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.account-setting-action span:first-child,
+.account-future-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.account-setting-action small,
+.account-future-row small {
+  color: #9fa8b7;
+  font-size: 10px;
+}
+
+.account-future-row {
+  justify-content: flex-start;
+  padding: 4px 0;
+}
+
+.account-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 19px;
+  padding: 2px;
+  border-radius: 20px;
+  background: #666d79;
+  transition: background 0.2s;
+}
+
+.account-switch i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+
+.account-switch.enabled {
+  background: #6e91c1;
+}
+
+.account-switch.enabled i {
+  transform: translateX(15px);
+}
+
+/* =================================
+   DARK THEME
+================================= */
+
+.app-layout.theme-dark {
+  background: #171a20;
+  color: #edf0f5;
+}
+
+.theme-dark .sidebar {
+  background: #11141a;
+  border-right: 1px solid #2c323d;
+}
+
+.theme-dark .main-content {
+  background: #171a20;
+}
+
+.theme-dark .main-header p,
+.theme-dark .empty-folder {
+  color: #a5adba;
+}
+
+.theme-dark .note-editor {
+  border-color: #3b4350;
+  background: #242a34;
+  color: #edf0f5;
+}
+
+.theme-dark .note-editor input,
+.theme-dark .note-editor textarea {
+  border-color: #485160;
+  background: #171c24;
+  color: #f4f6f9;
+}
+
+.theme-dark .create-note-button {
+  background: #536783;
+}
+
+@media (max-width: 650px) {
+  .sidebar-account-area {
+    margin-top: 22px;
+  }
+
+  .account-popover {
+    right: 0;
+    left: 0;
+    bottom: calc(100% + 8px);
+  }
+}
+
+
+/* =================================
+   ATTACHMENTS, LABELS AND LIVE SEARCH
+================================= */
+.notes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 22px;
+  flex-wrap: wrap;
+}
+.note-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(100%, 520px);
+  padding: 0 12px;
+  border: 1px solid #d9dce2;
+  border-radius: 9px;
+  background: #fff;
+  color: #6d7480;
+}
+.note-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #252936;
+  font-size: 14px;
+}
+.note-search button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 19px;
+}
+.sort-hint { color: #9299a8; font-size: 11px; }
+.note-editor-section { display: flex; flex-direction: column; gap: 8px; }
+.editor-section-title { color: #444; font-size: 14px; font-weight: 700; }
+.editor-help { margin: 0; color: #858b96; font-size: 12px; }
+.attachment-picker {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 9px 12px;
+  border: 1px dashed #9ba8ba;
+  border-radius: 8px;
+  color: #43536c;
+  font-size: 13px;
+  cursor: pointer;
+}
+.attachment-picker input { display: none; }
+.attachment-list { display: flex; flex-direction: column; gap: 7px; }
+.attachment-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #e1e4e9;
+  border-radius: 8px;
+}
+.attachment-item img {
+  width: 42px; height: 42px; object-fit: cover; border-radius: 5px;
+}
+.attachment-file-icon {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 5px; background: #edf0f5; font-size: 18px;
+}
+.attachment-file-info { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.attachment-file-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.attachment-file-info small { color: #888; font-size: 10px; }
+.attachment-remove { border: 0; background: transparent; color: #b44; font-size: 20px; cursor: pointer; }
+.note-label-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.note-label-choice { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #d9dee7; border-radius: 20px; font-size: 12px; }
+.note-label-choice input { width: auto; }
+.label-manager { margin-top: 22px; display: flex; flex-direction: column; gap: 7px; }
+.label-manager-row { display: flex; align-items: center; gap: 5px; min-width: 0; color: #dce0e9; font-size: 13px; }
+.label-manager-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label-manager-row input, .label-add-row input {
+  min-width: 0; width: 100%; padding: 7px; border: 1px solid #59647a;
+  border-radius: 6px; background: #303646; color: white;
+}
+.label-manager-row button, .label-add-row button {
+  padding: 5px 8px; border: 0; border-radius: 5px;
+  background: #39445a; color: white; cursor: pointer;
+}
+.label-add-row { display: flex; gap: 6px; }
+.note-label-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.note-label-chip { padding: 3px 7px; border-radius: 12px; background: rgba(0,0,0,.09); font-size: 10px; }
+.note-attachment-summary { margin-top: 9px; font-size: 11px; opacity: .75; }
+.theme-dark .note-search { border-color: #414957; background: #242a34; color: #c5ccd7; }
+.theme-dark .note-search input { color: #f4f6f9; }
+.theme-dark .note-editor-section .editor-section-title { color: #edf0f5; }
+.theme-dark .attachment-item { border-color: #485160; }
+.theme-dark .attachment-file-icon { background: #343d4b; }
+.theme-dark .note-label-choice { border-color: #59647a; color: #e6eaf0; }
+@media (max-width: 650px) {
+  .notes-toolbar { align-items: stretch; }
+  .note-search { width: 100%; }
+}
+
+/* =================================
+   PASSWORD PROTECTION
+================================= */
+.note-lock-badge { font-size: 14px; flex-shrink: 0; }
+.note p.note-locked-text { font-style: italic; opacity: 0.75; margin-top: 12px; }
+.lock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lock-actions button {
+  padding: 8px 14px;
+  border: 1px solid #c9ced8;
+  border-radius: 7px;
+  background: #fff;
+  color: #39445a;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lock-actions button:hover { background: #f1f3f7; }
+.lock-actions .lock-remove { border-color: #e3b4b4; color: #c23a3a; }
+.theme-dark .lock-actions button { background: #171c24; border-color: #485160; color: #e6eaf0; }
+.theme-dark .lock-actions .lock-remove { border-color: #7a4646; color: #ff9d9d; }
+
+.password-dialog label { display: block; margin-top: 14px; color: #bdbdbd; font-size: 13px; }
+.password-dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid #5a5a5a;
+  border-radius: 8px;
+  background: #222;
+  color: #fff;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.password-dialog input:focus { outline: 2px solid #6f86b8; }
+.delete-modal p.password-error { margin-top: 12px; color: #ff8a8a; }
+.delete-modal-actions .password-submit { background: #4a68a8; color: #fff; }
+.delete-modal-actions .password-submit:hover { background: #5a7bc2; }
+.delete-modal-actions .password-submit:disabled { opacity: 0.6; cursor: default; }
