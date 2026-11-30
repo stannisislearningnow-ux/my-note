@@ -12,6 +12,7 @@ Install or enable:
 - PHP 8.3 or newer is recommended for the currently committed Composer lock file.
 - Composer.
 - Node.js 22 LTS and npm.
+- Cloudflare Tunnel (cloudflared) for a shareable public test URL.
 - PHP extensions: pdo_mysql, intl, mbstring, openssl and fileinfo.
 
 In PowerShell, check the active CLI versions:
@@ -23,6 +24,7 @@ php -m
 composer --version
 node --version
 npm --version
+cloudflared --version
 ~~~
 
 Make sure the PHP shown by php -v is the XAMPP PHP version you intend to use. If where.exe php lists another PHP installation first, correct your PATH before running Composer or Artisan.
@@ -191,18 +193,81 @@ For production-preview and offline/PWA testing:
 npm run preview -- --port 5173 --strictPort
 ~~~
 
-Open http://localhost:5173. The Vite configuration proxies /api requests to Laravel at http://127.0.0.1:8000, so keep both terminals running.
+Keep this terminal open. Open http://localhost:5173 to test locally. The Vite configuration proxies /api requests to Laravel at http://127.0.0.1:8000, so keep both the Laravel and Vite processes running.
 
-For normal development with hot reload, use npm run dev instead of preview. Rebuild before testing the generated service worker/offline behavior.
+For normal frontend development with hot reload, use npm run dev instead of preview. Rebuild before testing the generated service worker/offline behavior.
 
-## 8. Daily startup
+## 8. Get the public website URL with Cloudflare Tunnel
+
+Use Cloudflare Quick Tunnel when you want to open the website from another device or share a temporary public URL.
+
+Keep these processes running first:
+
+- XAMPP MySQL.
+- Laravel Artisan server on 127.0.0.1:8000.
+- Vite preview server on localhost:5173.
+
+Open a **third terminal** and run this exact command:
+
+~~~powershell
+cloudflared tunnel --protocol http2 --url http://localhost:5173/
+~~~
+
+Wait for cloudflared to display a public HTTPS address similar to:
+
+~~~text
+https://random-words.trycloudflare.com
+~~~
+
+Copy the URL printed by your own terminal and open it in a browser or on another device. Do not use the example URL above; Cloudflare generates a different hostname for each Quick Tunnel.
+
+### How the public URL reaches Laravel
+
+- The Cloudflare tunnel forwards public website traffic to Vite on port 5173.
+- Vite's \`/api\` proxy forwards API requests to Laravel at \`http://127.0.0.1:8000\`.
+- In this setup, expose port 5173 through Cloudflare; do not create a separate public tunnel for the Laravel API.
+- The Vite configuration allows \`.trycloudflare.com\` hosts and applies the API proxy to the preview server.
+
+Keep the Cloudflare terminal open while people are using the public site. Closing it stops the tunnel. A Quick Tunnel URL is temporary and may change whenever you restart cloudflared.
+
+### Email verification and password-reset links
+
+When other people use the public URL, Laravel must generate email links using that public frontend address, not localhost.
+
+Edit the Laravel runtime file:
+
+~~~text
+C:\xampp\htdocs\back-end\.env
+~~~
+
+Set:
+
+~~~ini
+NOTE_FRONTEND_URL=https://your-current-name.trycloudflare.com
+~~~
+
+Replace the example with the exact HTTPS URL printed by cloudflared. Then, in the Laravel terminal (or another terminal opened in the backend folder), run:
+
+~~~powershell
+cd C:\xampp\htdocs\back-end
+php artisan config:clear
+~~~
+
+If Cloudflare gives you a new URL after restarting the tunnel, update NOTE_FRONTEND_URL and clear the Laravel configuration again. Keep the local value http://localhost:5173 when testing only on your own computer.
+
+### Public demo precautions
+
+A Quick Tunnel is convenient for temporary demos, not a permanent production deployment. The forwarded website can be reached by anyone who has the URL. Use test accounts and non-sensitive notes. Do not expose phpMyAdmin, MySQL or the Laravel server on a separate public tunnel. Do not share .env files, application keys, database credentials or Laravel logs.
+
+## 9. Daily startup
 
 1. Start MySQL in XAMPP.
 2. Terminal 1: run php artisan serve --host=127.0.0.1 --port=8000 from C:\xampp\htdocs\back-end.
 3. Terminal 2: run npm run preview -- --port 5173 --strictPort from the repository's note folder. Run npm run build first whenever frontend source changes.
-4. Open http://localhost:5173.
+4. Terminal 3: run cloudflared tunnel --protocol http2 --url http://localhost:5173/.
+5. Open the local address http://localhost:5173 or the HTTPS trycloudflare.com URL printed by Cloudflare.
 
-## 9. API smoke tests
+## 10. API smoke tests
 
 Use Postman or another API client. The browser frontend does the same requests through the Vite /api proxy.
 
@@ -241,12 +306,11 @@ For authenticated endpoints, select Bearer Token in Postman and paste the token 
 
 To test sharing, register two separate accounts. Save an unlocked note as Account A, then POST to /api/shares with note_id, Account B's registered email and permission set to read or edit. Sign in as Account B to verify access. Locked notes cannot be shared.
 
-## 10. Email, public demos and security
+## 11. Email, public demos and security
 
 - Local MAIL_MAILER=log writes links to storage/logs/laravel.log. Do not publish or share that log.
 - For actual email, configure SMTP in the Laravel .env and run php artisan config:clear. Never commit SMTP passwords or app passwords.
-- For public demo links, set NOTE_FRONTEND_URL to the public HTTPS frontend URL and APP_DEBUG=false. Restart/clear config after changing values.
-- The optional Cloudflare Quick Tunnel command is: cloudflared tunnel --protocol http2 --url http://localhost:5173. Keep MySQL and both application terminals running. The generated URL is temporary.
+- For a public demo, use the current Cloudflare HTTPS URL as NOTE_FRONTEND_URL and set APP_DEBUG=false when the app is exposed beyond your own machine.
 - Never expose MySQL or phpMyAdmin directly to the internet.
 - Never commit .env, vendor/, database files, SQL exports, logs, or credentials.
 
@@ -260,5 +324,8 @@ To test sharing, register two separate accounts. Save an unlocked note as Accoun
 | Unknown database | Create note_app in phpMyAdmin and verify the DB values in .env. |
 | API returns 404 | Check routes/api.php, the api entry in bootstrap/app.php and php artisan route:list --path=api. |
 | Frontend API request fails | Confirm Laravel is running on port 8000 and frontend VITE_API_URL is /api. |
+| Cloudflare shows a 502 error | Confirm Vite preview is running on port 5173 and cloudflared points to http://localhost:5173/. |
+| Cloudflare URL opens a Vite host error | Confirm vite.config.js allows .trycloudflare.com, then restart Vite. |
+| Verification/reset links open localhost | Set NOTE_FRONTEND_URL to the current Cloudflare HTTPS URL and run php artisan config:clear. |
 | Blank frontend page | Check the browser Console, run npm run build, inspect the Vite terminal, then unregister an old service worker if one is serving stale assets. |
 | Composer says Pint requires PHP 8.3 | Use PHP 8.3+ or follow the PHP 8.2 lock-file note above. |
