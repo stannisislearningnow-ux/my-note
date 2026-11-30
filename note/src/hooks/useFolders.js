@@ -1,12 +1,8 @@
 import { useState } from "react";
 
-function useFolders({ onDeleteFolder }) {
-  const [folders, setFolders] = useState([
-    { id: 1, name: "Personal" },
-    { id: 2, name: "School" },
-    { id: 3, name: "Work" }
-  ]);
-  const [selectedFolder, setSelectedFolder] = useState(1);
+function useFolders({ onDeleteFolder, workspace }) {
+  const [folders, setFolders] = useState(workspace.folders);
+  const [selectedFolder, setSelectedFolder] = useState(workspace.folders[0]?.id ?? null);
   const [folderName, setFolderName] = useState("");
   const [folderError, setFolderError] = useState("");
   const [folderToDelete, setFolderToDelete] = useState(null);

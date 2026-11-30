@@ -14,6 +14,8 @@ function useAccount() {
     return () => { isMounted = false; };
   }, []);
 
+  useEffect(()=>{if(user) localStorage.setItem("note-cached-user",JSON.stringify(user));},[user]);
+
   async function register(details) {
     const registeredUser = await authService.register(details);
     setUser(registeredUser);
@@ -26,6 +28,12 @@ function useAccount() {
     return loggedInUser;
   }
 
+  async function updateProfile(details) {
+    const updated = await authService.updateProfile(details);
+    setUser(updated);
+    return updated;
+  }
+
   async function logout() {
     await authService.logout();
     setUser(null);
@@ -35,7 +43,7 @@ function useAccount() {
     setTheme(current => current === "light" ? "dark" : "light");
   }
 
-  return { user, theme, isLoading, register, login, logout, toggleTheme };
+  return { setUser, user, theme, setTheme, isLoading, register, login, logout, toggleTheme, updateProfile };
 }
 
 export default useAccount;

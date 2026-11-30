@@ -24,6 +24,8 @@ function Sidebar({
   onRegister,
   onLogout,
   onToggleTheme,
+  onUpdateProfile,
+  account, onPasswordChanged,
   labels,
   onAddLabel,
   onRenameLabel,
@@ -101,7 +103,7 @@ function Sidebar({
             onLogin={onLogin}
             onRegister={onRegister}
             onLogout={onLogout}
-            onToggleTheme={onToggleTheme}
+            onToggleTheme={onToggleTheme} onUpdateProfile={onUpdateProfile} account={account} onPasswordChanged={onPasswordChanged}
             onClose={() => setShowAccountMenu(false)}
           />
         )}
@@ -111,7 +113,7 @@ function Sidebar({
           aria-expanded={showAccountMenu}
         >
           <span className="account-avatar">
-            {user ? user.name.charAt(0).toUpperCase() : "?"}
+            {user?.avatar ? <img src={user.avatar} alt="Profile" /> : user ? user.name.charAt(0).toUpperCase() : "?"}
           </span>
           <span className="sidebar-account-text">
             <strong>{user ? user.name : "Guest account"}</strong>
