@@ -2,7 +2,7 @@
 
 My Notes is a note-management application with a React + Vite frontend and a Laravel 12 API backed by MySQL/MariaDB.
 
-The project lives in the **note/** directory. The Laravel source is kept in the repository at **note/laravel-backend/**. For the Windows/XAMPP workflow used by this team, copy that backend folder to **C:\xampp\htdocs\back-end** and run it there with Laravel's Artisan development server.
+The project lives in the **note/** directory. The Laravel source is kept in the repository at **note/back-end/**. For the Windows/XAMPP workflow used by this team, copy that backend folder to **C:\xampp\htdocs\back-end** and run it there with Laravel's Artisan development server.
 
 ## Start here
 
