@@ -42,20 +42,30 @@ Route::patch('/auth/profile',function(Request $r){
     return ['user'=>notePublic(DB::table('users')->find($u->id))];
 });
 Route::post('/auth/logout',function(Request $r){noteUser($r); DB::table('note_tokens')->where('token',hash('sha256',$r->bearerToken()))->delete();return ['ok'=>true];});
-Route::get('/workspace',function(Request $r){
-    $u=noteUser($r); $data=DB::table('note_workspaces')->where('user_id',$u->id)->value('payload');
-    return $data ? json_decode($data,true) : ['folders'=>[['id'=>1,'name'=>'Personal'],['id'=>2,'name'=>'School'],['id'=>3,'name'=>'Work']],'notes'=>[],'labels'=>[],'theme'=>'light'];
-});
+function noteWorkspace($id) {
+ $row=DB::table('note_workspaces')->where('user_id',$id)->first();
+ return ['data'=>$row?json_decode($row->payload,true):['folders'=>[['id'=>1,'name'=>'Personal'],['id'=>2,'name'=>'School'],['id'=>3,'name'=>'Work']],'notes'=>[],'labels'=>[],'theme'=>'light'],'revision'=>$row?(int)$row->revision:0];
+}
+Route::get('/workspace',fn(Request $r)=>noteWorkspace(noteUser($r)->id));
 Route::put('/workspace',function(Request $r){
-    $u=noteUser($r);
+ $u=noteUser($r);
+ $r->validate(['revision'=>'required|integer|min:0']);
     $v=$r->validate(['folders'=>'present|array','folders.*.id'=>'required|integer','folders.*.name'=>'required|string|max:255','labels'=>'present|array','labels.*.id'=>'required|integer','labels.*.name'=>'required|string|max:255','notes'=>'present|array','notes.*.id'=>'required','notes.*.title'=>'required|string|max:1000','notes.*.content'=>'required|string','notes.*.folderId'=>'required|integer','notes.*.attachments'=>'sometimes|array','notes.*.attachments.*.size'=>'required|integer|min:0|max:10485760','theme'=>'required|in:light,dark']);
     $folderIds=array_column($v['folders'],'id');
     foreach($v['notes'] as $n) abort_unless(in_array($n['folderId'],$folderIds,true),422,'Invalid folder.');
     // Preserve the existing React note shape, including previews, labels and lock metadata.
     $payload=json_encode($r->only(['folders','notes','labels','theme']),JSON_THROW_ON_ERROR);
     abort_if(strlen($payload)>40*1024*1024,413,'Workspace exceeds 40 MB.');
-    DB::table('note_workspaces')->upsert([['user_id'=>$u->id,'payload'=>$payload]],['user_id'],['payload']);
-    return ['ok'=>true];
+ return DB::transaction(function()use($u,$r,$payload){
+  DB::table('users')->where('id',$u->id)->lockForUpdate()->first();
+  $current=noteWorkspace($u->id);
+  abort_unless($current['revision']===(int)$r->revision,409,'Workspace changed on another device. Local changes retained.');
+  $next=$current['revision']+1;
+  DB::table('note_workspaces')->upsert([['user_id'=>$u->id,'payload'=>$payload,'revision'=>$next]],['user_id'],['payload','revision']);
+  $ids=array_map(fn($n)=>(string)$n['id'],array_filter(json_decode($payload,true)['notes'],fn($n)=>empty($n['passwordHash'])));
+  DB::table('note_shares')->where('owner_id',$u->id)->whereNotIn('note_id',$ids)->delete();
+  return ['revision'=>$next];
+ });
 });
 
 // One-time, hashed email tokens. Configure NOTE_FRONTEND_URL in Laravel .env via config below.
@@ -73,3 +83,35 @@ Route::middleware('throttle:5,1')->group(function(){
  Route::post('/auth/password',function(Request $r){$u=noteUser($r);$v=$r->validate(['current_password'=>'required|string','password'=>'required|string|min:6|max:72|confirmed']);abort_unless(Hash::check($v['current_password'],$u->password),422,'Current password is incorrect.');DB::transaction(function()use($u,$v){DB::table('users')->where('id',$u->id)->update(['password'=>Hash::make($v['password'])]);DB::table('note_tokens')->where('user_id',$u->id)->delete();DB::table('note_email_codes')->where('user_id',$u->id)->where('purpose','reset')->delete();});return ['ok'=>true];});
 });
 Route::patch('/auth/preferences',function(Request $r){$u=noteUser($r);$v=$r->validate(['fontSize'=>'required|integer|in:14,16,18,20,24','defaultColor'=>'required|in:yellow,green,pink,blue,purple,violet,teal,cyan,orange,gold,gray']);DB::table('users')->where('id',$u->id)->update(['note_preferences'=>json_encode($v)]);return ['user'=>notePublic(DB::table('users')->find($u->id))];});
+
+function sharedNote($owner,$id) {
+ foreach(noteWorkspace($owner)['data']['notes'] as $n) if((string)$n['id']===(string)$id && empty($n['passwordHash'])) return $n;
+ return null;
+}
+Route::get('/shares',function(Request $r){
+ $u=noteUser($r);$incoming=[];$outgoing=[];
+ foreach(DB::table('note_shares')->where('recipient_id',$u->id)->orWhere('owner_id',$u->id)->get() as $s){
+  $n=sharedNote($s->owner_id,$s->note_id);if(!$n)continue;
+  if($s->owner_id==$u->id){$outgoing[]=['id'=>$s->id,'note_id'=>$s->note_id,'email'=>DB::table('users')->where('id',$s->recipient_id)->value('email'),'permission'=>$s->permission];}
+  else {$incoming[]=['id'=>$s->id,'note'=>$n,'sender'=>DB::table('users')->where('id',$s->owner_id)->value('email'),'permission'=>$s->permission,'created_at'=>$s->created_at];}
+ }
+ return compact('incoming','outgoing');
+});
+Route::post('/shares',function(Request $r){
+ $u=noteUser($r);$v=$r->validate(['note_id'=>'required|string|max:100','email'=>'required|email','permission'=>'required|in:read,edit']);
+ abort_unless(sharedNote($u->id,$v['note_id']),404,'Save and unlock the note before sharing.');
+ $recipient=DB::table('users')->where('email',$v['email'])->first();abort_unless($recipient && $recipient->id!=$u->id,422,'Choose another registered user.');
+ DB::transaction(function()use($u,$v,$recipient){DB::table('users')->where('id',$u->id)->lockForUpdate()->first();abort_unless(sharedNote($u->id,$v['note_id']),404);DB::table('note_shares')->upsert([['owner_id'=>$u->id,'recipient_id'=>$recipient->id,'note_id'=>$v['note_id'],'permission'=>$v['permission'],'created_at'=>now(),'updated_at'=>now()]],['owner_id','recipient_id','note_id'],['permission','updated_at']);});return ['ok'=>true];
+});
+Route::delete('/shares/{id}',function(Request $r,$id){$u=noteUser($r);DB::transaction(function()use($u,$id){DB::table('users')->where('id',$u->id)->lockForUpdate()->first();abort_unless(DB::table('note_shares')->where('id',$id)->where('owner_id',$u->id)->delete(),404);});return ['ok'=>true];});
+Route::patch('/shares/{id}',function(Request $r,$id){
+ $u=noteUser($r);$v=$r->validate(['title'=>'required|string|max:1000','content'=>'required|string','updatedAt'=>'required|string']);
+ return DB::transaction(function()use($u,$id,$v){
+  $s=DB::table('note_shares')->where('id',$id)->where('recipient_id',$u->id)->where('permission','edit')->first();abort_unless($s,403);
+  DB::table('users')->where('id',$s->owner_id)->lockForUpdate()->first();
+  $s=DB::table('note_shares')->where('id',$id)->where('recipient_id',$u->id)->where('permission','edit')->first();abort_unless($s,403);
+  $w=noteWorkspace($s->owner_id);$found=false;
+  foreach($w['data']['notes'] as &$n){if((string)$n['id']!==$s->note_id||!empty($n['passwordHash']))continue;abort_unless(($n['updatedAt']??'')===$v['updatedAt'],409,'Note changed. Refresh before editing.');$n['title']=$v['title'];$n['content']=$v['content'];$n['updatedAt']=now()->toISOString();$found=true;break;}unset($n);abort_unless($found,404);
+  DB::table('note_workspaces')->where('user_id',$s->owner_id)->update(['payload'=>json_encode($w['data'],JSON_THROW_ON_ERROR),'revision'=>$w['revision']+1]);return ['ok'=>true];
+ });
+});

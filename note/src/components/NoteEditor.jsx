@@ -9,7 +9,7 @@ function formatSize(bytes) {
 
 function NoteEditor({
   editingNoteId, newTitle, onTitleChange, newContent, onContentChange,
-  newColor, onColorChange, noteError, onClearError, onCancel, onSave,
+  newColor, onColorChange, noteError, onClearError, onCancel,
   attachments = [], onAddAttachments, onRemoveAttachment,
   labels = [], selectedLabelIds = [], onToggleLabel,
   lock = null, onLockChange = () => {}
@@ -160,8 +160,8 @@ function NoteEditor({
 
         {noteError && <p className="note-error">{noteError}</p>}
         <div className="note-editor-buttons">
-          <button className="cancel-note-button" onClick={onCancel}>Cancel</button>
-          <button className="save-note-button" onClick={onSave}>{editingNoteId !== null ? "Save Changes" : "Create"}</button>
+          <span role="status">{noteError ? "Enter valid title and content to auto-save" : "Changes auto-saved for this session"}</span>
+          <button className="cancel-note-button" onClick={onCancel}>Done</button>
         </div>
       </div>
       {lockDialog && (

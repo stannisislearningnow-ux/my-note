@@ -1,6 +1,7 @@
+import SettingsPanel from "./SettingsPanel";
 import { useState } from "react";
 
-function AccountMenu({ user, theme, onLogin, onRegister, onLogout, onToggleTheme, onClose }) {
+function AccountMenu({ user, theme, onLogin, onRegister, onLogout, onToggleTheme, onUpdateProfile, account, onPasswordChanged, onClose }) {
   const [view, setView] = useState("menu");
   const [authMode, setAuthMode] = useState("login");
   const [name, setName] = useState("");
@@ -8,6 +9,25 @@ function AccountMenu({ user, theme, onLogin, onRegister, onLogout, onToggleTheme
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [avatar, setAvatar] = useState(null);
+  const [reading, setReading] = useState(false);
+  function openProfile() { setName(user.name); setAvatar(user.avatar || null); setError(""); setView("profile"); }
+  async function chooseAvatar(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) { setError("Choose a PNG, JPEG or WebP image under 2 MB."); return; }
+    setReading(true); setError("");
+    try {
+      const url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+      const img = new Image(); img.src = url; await img.decode(); setAvatar(url);
+    } catch { setError("Could not read this image."); } finally { setReading(false); }
+  }
+  async function submitProfile(event) {
+    event.preventDefault(); setError(""); setIsSubmitting(true);
+    try { await onUpdateProfile({ name: name.trim(), avatar }); setView("settings"); }
+    catch (e) { setError(e.message); } finally { setIsSubmitting(false); }
+  }
 
   function openAuth(mode) {
     setAuthMode(mode);
@@ -86,15 +106,26 @@ function AccountMenu({ user, theme, onLogin, onRegister, onLogout, onToggleTheme
         </>
       )}
 
+      {["security","preferences"].includes(view) && <SettingsPanel view={view} account={account} onBack={()=>setView("settings")} onPasswordChanged={onPasswordChanged}/>}
+      {view === "profile" && user && <form className="account-auth-form" onSubmit={submitProfile}>
+        <h3>Edit profile</h3>
+        <div className="account-avatar account-avatar-large">{avatar ? <img src={avatar} alt="Avatar preview" /> : name.charAt(0).toUpperCase()}</div>
+        <label>Display name<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></label>
+        <label>Avatar (PNG, JPEG, WebP · max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseAvatar} disabled={reading || isSubmitting}/></label>
+        <button type="button" onClick={() => setAvatar(null)} disabled={reading || isSubmitting}>Remove avatar</button>
+        {error && <p className="account-error">{error}</p>}
+        <button className="account-primary-button" disabled={reading || isSubmitting || !name.trim()}>Save profile</button>
+        <button type="button" disabled={reading || isSubmitting} onClick={() => setView("settings")}>Cancel</button>
+      </form>}
       {view === "settings" && user && (
         <>
           <div className="account-popover-heading">
             <button className="account-back" onClick={() => setView("menu")} aria-label="Back">←</button>
-            <div><h3>Account settings</h3><p>Manage your local account</p></div>
+            <div><h3>Account settings</h3><p>Manage your account</p></div>
           </div>
           <div className="account-settings-content">
             <div className="account-settings-section">
-              <span className="account-section-label">PROFILE</span>
+              <span className="account-section-label">PROFILE</span><button className="account-secondary-button" onClick={openProfile}>Edit profile</button>
               <div className="account-setting-row">
                 <span>Display name</span><strong>{user.name}</strong>
               </div>
@@ -111,9 +142,8 @@ function AccountMenu({ user, theme, onLogin, onRegister, onLogout, onToggleTheme
             </div>
             <div className="account-settings-section">
               <span className="account-section-label">MORE SETTINGS</span>
-              <div className="account-future-row"><span>🔔</span><div><strong>Notifications</strong><small>Coming later</small></div></div>
-              <div className="account-future-row"><span>🔒</span><div><strong>Privacy & security</strong><small>Coming later</small></div></div>
-              <div className="account-future-row"><span>⚙️</span><div><strong>Preferences</strong><small>Coming later</small></div></div>
+              <button className="account-setting-action" onClick={()=>setView("security")}>🔒 Privacy & security</button>
+              <button className="account-setting-action" onClick={()=>setView("preferences")}>⚙️ Preferences</button>
             </div>
           </div>
           <button className="account-logout-button" onClick={handleLogout}>↪ Log out</button>
@@ -137,7 +167,7 @@ function AccountMenu({ user, theme, onLogin, onRegister, onLogout, onToggleTheme
       {view === "menu" && user && (
         <>
           <div className="account-popover-heading">
-            <div className="account-avatar account-avatar-large">{user.name.charAt(0).toUpperCase()}</div>
+            <div className="account-avatar account-avatar-large">{user.avatar ? <img src={user.avatar} alt="Profile" /> : user.name.charAt(0).toUpperCase()}</div>
             <div className="account-user-details"><h3>{user.name}</h3><p>{user.email}</p></div>
           </div>
           <div className="account-menu-items">
