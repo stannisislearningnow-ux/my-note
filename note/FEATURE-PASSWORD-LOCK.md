@@ -1,24 +1,28 @@
 # Password-protected notes
 
-Every note can have its own password, independent of all other notes.
+A note can be protected with its own password from the note editor.
 
-## How it works
-- In the note editor, open **Password protection** and choose **Lock with a password**. Enter and confirm a password (at least 4 characters).
-- A locked note shows a 🔒 on its card. Its content and attachments are hidden.
-- Opening (viewing / editing), deleting or pinning a locked note first shows a password dialog.
-- **Change password** asks for the current password, then a new one. **Turn off protection** asks for the current password and removes the lock.
-- Password changes are applied when you press Save / Create. Cancel discards them.
-- Search matches the title of a locked note but never its content.
-- A folder that contains locked notes cannot be deleted until their protection is turned off.
+## User behaviour
 
-## Demo
-"Private diary" in the Personal folder is locked with the password `1234`.
+- Choose Password protection in the editor and enable the lock.
+- Enter and confirm a note password. The current UI requires at least 4 characters.
+- A locked note displays a lock indicator and hides its content/attachments in the normal note card.
+- Opening, editing, deleting or pinning a locked note prompts for its password.
+- The owner can change or remove the lock after providing the current password.
+- Search may match a locked note's title but does not search its hidden content.
+- A folder containing locked notes cannot be deleted until those locks are removed.
 
-## Files
-- `src/utils/passwordLock.js` – hashing (PBKDF2-SHA256, random salt per note) and verification
-- `src/components/PasswordDialog.jsx` – reusable password dialog
-- `src/hooks/useNoteAccess.js` – asks for the password before open / delete / pin
-- `src/components/NoteEditor.jsx`, `Note.jsx`, `src/hooks/useNoteEditor.js`, `src/App.jsx` – updated
+The starter note named Private diary may be available in a development/demo workspace depending on the local data version. Do not rely on a fixed demo password for a real account.
 
-## Security note
-Notes still live in browser memory only, so this is a UI-level lock: the password is never stored, but note content itself is not encrypted. For real protection, store and check the hash on the backend and encrypt locked content there.
+## Implementation
+
+- src/utils/passwordLock.js creates and verifies the per-note password hash and random salt.
+- src/components/PasswordDialog.jsx displays the unlock prompt.
+- src/hooks/useNoteAccess.js checks access before open, delete and pin actions.
+- src/components/NoteEditor.jsx and src/hooks/useNoteEditor.js manage lock settings.
+
+## Security limitation
+
+The password-lock check is implemented in the browser using PBKDF2-SHA256 and a per-note salt. The workspace API stores the note data, including its lock metadata, as part of the user's workspace payload. This is **not server-side encryption**: the backend does not encrypt the note content with the note password, and an account owner or database/API administrator with workspace access can retrieve the content. Do not describe this feature as end-to-end encryption or a substitute for server-side access control.
+
+Locked notes cannot be shared through the current sharing API.
