@@ -12,14 +12,14 @@ This guide applies when the Laravel project is already located at C:\xampp\htdoc
 
 ## Update the Laravel backend
 
-The current backend source in the repository is note/laravel-backend. Copy these updated files into the existing htdocs project:
+The current backend source in the repository is note/back-end. Copy these updated files into the existing htdocs project:
 
 ~~~powershell
-Copy-Item "C:\Users\Hello\Downloads\MyNote\note\laravel-backend\routes\api.php" "C:\xampp\htdocs\back-end\routes\api.php" -Force
+Copy-Item "C:\Users\Hello\Downloads\MyNote\note\back-end\routes\api.php" "C:\xampp\htdocs\back-end\routes\api.php" -Force
 
-Copy-Item "C:\Users\Hello\Downloads\MyNote\note\laravel-backend\config\note.php" "C:\xampp\htdocs\back-end\config\note.php" -Force
+Copy-Item "C:\Users\Hello\Downloads\MyNote\note\back-end\config\note.php" "C:\xampp\htdocs\back-end\config\note.php" -Force
 
-Copy-Item "C:\Users\Hello\Downloads\MyNote\note\laravel-backend\database\migrations\2026_11_30_000003_sync_sharing.php" "C:\xampp\htdocs\back-end\database\migrations\2026_11_30_000003_sync_sharing.php" -Force
+Copy-Item "C:\Users\Hello\Downloads\MyNote\note\back-end\database\migrations\2026_11_30_000003_sync_sharing.php" "C:\xampp\htdocs\back-end\database\migrations\2026_11_30_000003_sync_sharing.php" -Force
 ~~~
 
 The existing backend must already contain the earlier Notes migrations:
@@ -29,7 +29,7 @@ The existing backend must already contain the earlier Notes migrations:
 
 Also confirm bootstrap/app.php registers routes/api.php in its withRouting(...) configuration. Keep the other routing arguments.
 
-If you are setting up from the tracked Laravel source rather than upgrading an existing installation, copy the full note/laravel-backend folder to C:\xampp\htdocs\back-end as described in BACKEND-SETUP.md.
+If you are setting up from the tracked Laravel source rather than upgrading an existing installation, copy the full note/back-end folder to C:\xampp\htdocs\back-end as described in BACKEND-SETUP.md.
 
 ## Run the database migration
 

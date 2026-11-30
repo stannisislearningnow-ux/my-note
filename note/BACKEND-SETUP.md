@@ -42,7 +42,7 @@ Do not use --ignore-platform-reqs as a permanent fix.
 The repository contains the Laravel project source at:
 
 ~~~text
-C:\Users\Hello\Downloads\MyNote\note\laravel-backend
+C:\Users\Hello\Downloads\MyNote\note\back-end
 ~~~
 
 Copy the **contents of that Laravel project folder** to:
@@ -51,11 +51,11 @@ Copy the **contents of that Laravel project folder** to:
 C:\xampp\htdocs\back-end
 ~~~
 
-The destination must directly contain artisan and composer.json. Do not put another nested laravel-backend folder between htdocs\back-end and artisan.
+The destination must directly contain artisan and composer.json. Do not put another nested back-end folder between htdocs\back-end and artisan.
 
 If C:\xampp\htdocs\back-end already contains your working Laravel installation, do not overwrite its .env or database. Back it up first, then copy the updated source files from the repository as described in [UPGRADE.md](UPGRADE.md).
 
-If you are extracting the supplied back-end.rar instead, extract it to C:\xampp\htdocs\back-end. The archive is a local setup package and may contain local-only files. Then copy the current routes/api.php, config/note.php and migration 2026_11_30_000003_sync_sharing.php from the repository's note\laravel-backend folder into the matching htdocs folders. The Git repository is the source of truth for the latest application code.
+If you are extracting the supplied back-end.rar instead, extract it to C:\xampp\htdocs\back-end. The archive is a local setup package and may contain local-only files. Then copy the current routes/api.php, config/note.php and migration 2026_11_30_000003_sync_sharing.php from the repository's note\back-end folder into the matching htdocs folders. The Git repository is the source of truth for the latest application code.
 
 ## 3. Create the MySQL database
 

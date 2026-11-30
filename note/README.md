@@ -53,14 +53,14 @@ C:\xampp\htdocs\back-end\
     composer.json
 ~~~
 
-The tracked source at note/laravel-backend is the copy to use when setting up or updating C:\xampp\htdocs\back-end. Keep that local backend's .env and vendor/ on your computer; they are not committed.
+The tracked source at note/back-end is the copy to use when setting up or updating C:\xampp\htdocs\back-end. Keep that local backend's .env and vendor/ on your computer; they are not committed.
 
 ## Quick start
 
 Follow [BACKEND-SETUP.md](BACKEND-SETUP.md) for the full steps. In brief:
 
 1. Start MySQL in XAMPP and create the note_app database.
-2. Copy note/laravel-backend to C:\xampp\htdocs\back-end.
+2. Copy note/back-end to C:\xampp\htdocs\back-end.
 3. Configure the Laravel .env file, install Composer dependencies, and run migrations.
 4. Start Laravel at http://127.0.0.1:8000.
 5. In the note frontend folder, set VITE_API_URL=/api, install npm dependencies, build, and run the Vite preview at http://localhost:5173.
