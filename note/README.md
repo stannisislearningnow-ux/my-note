@@ -23,6 +23,7 @@ A note-management app built with a React + Vite frontend and a Laravel 12 API. U
 | Local database manager | XAMPP / phpMyAdmin |
 | Browser offline storage | IndexedDB |
 | Offline application shell | Service worker generated during Vite build |
+| Public test URL | Cloudflare Quick Tunnel |
 
 ## Repository and local folder layout
 
@@ -33,7 +34,7 @@ MyNote/
 └── note/
     ├── public/
     ├── src/
-    ├── laravel-backend/       Laravel project source
+    ├── back-end/              Laravel project source
     ├── package.json           Frontend dependencies/scripts
     ├── package-lock.json
     ├── vite.config.js         /api proxy to Laravel port 8000
@@ -64,6 +65,11 @@ Follow [BACKEND-SETUP.md](BACKEND-SETUP.md) for the full steps. In brief:
 3. Configure the Laravel .env file, install Composer dependencies, and run migrations.
 4. Start Laravel at http://127.0.0.1:8000.
 5. In the note frontend folder, set VITE_API_URL=/api, install npm dependencies, build, and run the Vite preview at http://localhost:5173.
+6. To get a shareable public website URL, open a third terminal and run \`cloudflared tunnel --protocol http2 --url http://localhost:5173/\`. Open the HTTPS trycloudflare.com URL printed by Cloudflare.
+
+The Vite server proxies \`/api\` requests to the Laravel server on port 8000. Keep MySQL, Laravel, Vite and Cloudflare Tunnel running while testing the public URL. Quick Tunnel URLs are temporary and change when restarted.
+
+For email verification and password-reset links sent to users testing the public URL, set \`NOTE_FRONTEND_URL\` in the Laravel runtime \`.env\` to the current Cloudflare HTTPS URL and run \`php artisan config:clear\`. Update it again if Cloudflare issues a different URL next time.
 
 For ordinary frontend development, use npm run dev. For service-worker/offline testing, use npm run build followed by npm run preview; the service worker is generated during the production build.
 
